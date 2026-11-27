@@ -12,7 +12,7 @@ The `app` container provides everything:
 - Enrollment API
 - File-based demo persistence through the `app-data` Docker volume
 
-The application uses only the Node.js standard library and has no package dependencies. GitHub Actions builds the Docker image for pushes and pull requests. On branch pushes, it publishes `devopseasylearning/automation` to Docker Hub with the full commit SHA and `latest` tags, then smoke-tests the pushed image.
+The application uses only the Node.js standard library and has no package dependencies. GitHub Actions builds the Docker image for pushes and pull requests. On branch pushes, it publishes `stedycollins/automation` to Docker Hub with the full commit SHA and `latest` tags, then smoke-tests the pushed image.
 
 ## Tools used
 
@@ -50,4 +50,4 @@ Use `docker volume rm s13-training-camps-data` only when you intentionally want 
 
 ## CI/CD
 
-`.github/workflows/docker-build.yml` builds the image on pushes and pull requests. On each branch push, it logs in to Docker Hub using the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` Actions repository secrets, publishes `devopseasylearning/automation` tagged with the commit SHA and `latest`, and verifies the health and courses endpoints in a temporary container. The container only runs for the duration of the CI job; this is not a persistent deployment. The Docker Hub repository `devopseasylearning/automation` must exist and allow pushes.
+`.github/workflows/docker-build.yml` builds the image on pushes and pull requests. On each branch push, it logs in to Docker Hub using the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` Actions repository secrets, publishes `stedycollins/automation` tagged with the commit SHA and `latest`, and verifies the health and courses endpoints in a temporary container. The container only runs for the duration of the CI job; this is not a persistent deployment. The Docker Hub repository `stedycollins/automation` must exist and allow pushes.

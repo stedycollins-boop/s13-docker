@@ -30,12 +30,12 @@ jobs:
           context: .
           push: ${{ github.event_name == 'push' }}
           tags: |
-            devopseasylearning/automation:${{ github.sha }}
-            devopseasylearning/automation:latest
+            stedycollins/automation:${{ github.sha }}
+            stedycollins/automation:latest
 
       - name: Start smoke-test container
         if: github.event_name == 'push'
-        run: docker run --detach --name s13-smoke --publish 8080:8080 devopseasylearning/automation:${{ github.sha }}
+        run: docker run --detach --name s13-smoke --publish 8080:8080 stedycollins/automation:${{ github.sha }}
 
       - name: Verify smoke-test endpoints
         if: github.event_name == 'push'

@@ -1,4 +1,4 @@
-name: Build Docker image
+name: Build and publish Docker image
 
 on:
   push:
@@ -14,5 +14,54 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Build image
-        run: docker build --tag s13-training-camps:${{ github.sha }} .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and publish image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            devopseasylearning/automation:${{ github.sha }}
+            devopseasylearning/automation:latest
+
+      - name: Start smoke-test container
+        if: github.event_name == 'push'
+        run: docker run --detach --name s13-smoke --publish 8080:8080 devopseasylearning/automation:${{ github.sha }}
+
+      - name: Verify smoke-test endpoints
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8080/health; then
+              echo
+              curl --fail --silent http://127.0.0.1:8080/api/courses
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs s13-smoke
+          exit 1
+
+      - name: Show smoke-test container status and logs
+        if: github.event_name == 'push'
+        run: |
+          docker ps --filter name=s13-smoke
+          docker logs s13-smoke
+
+      - name: Remove smoke-test container
+        if: always() && github.event_name == 'push'
+        shell: bash
+        run: |
+          if docker container inspect s13-smoke >/dev/null 2>&1; then
+            docker rm --force s13-smoke
+          fi
